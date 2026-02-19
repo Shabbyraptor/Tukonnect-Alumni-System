@@ -1,0 +1,6415 @@
+openapi: 3.0.3
+info:
+  title: Tukonnect API
+  version: 1.0.0
+  x-logo:
+    url: https://via.placeholder.com/200x50/1976d2/ffffff?text=Tukonnect
+    altText: Tukonnect Logo
+  description: "\n    # Tukonnect Backend API\n    \n    A comprehensive networking\
+    \ platform for students, alumni, and professionals.\n    \n    ## Features\n \
+    \   - **User Management**: Registration, authentication, and profile management\n\
+    \    - **Events**: Create and manage events with RSVP functionality\n    - **Mentorships**:\
+    \ Connect students with alumni mentors\n    - **Jobs**: Job postings and application\
+    \ management\n    - **Forum**: Discussion threads and community engagement\n \
+    \   - **Chat**: Real-time messaging with WebSocket support\n    - **Notifications**:\
+    \ Real-time notification system\n    \n    ## Authentication\n    This API uses\
+    \ JWT (JSON Web Token) authentication. Include the token in the Authorization\
+    \ header:\n    ```\n    Authorization: Bearer <your_access_token>\n    ```\n \
+    \   \n    ## User Roles\n    - **Student**: Can RSVP to events, request mentorship,\
+    \ apply for jobs\n    - **Alumni**: Can post jobs, accept mentorship requests,\
+    \ share experiences\n    - **Admin**: Full access to all features and content\
+    \ management\n    \n    ## Rate Limiting\n    API requests are rate-limited to\
+    \ ensure fair usage.\n    \n    ## Support\n    For support, please contact the\
+    \ development team.\n    "
+paths:
+  /auth/jwt/obtain/:
+    post:
+      operationId: auth_jwt_obtain_create
+      description: Custom JWT token obtain view with additional user data
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /auth/jwt/refresh/:
+    post:
+      operationId: auth_jwt_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /auth/list/:
+    get:
+      operationId: auth_list_list
+      description: List all users (admin only)
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserListList'
+          description: ''
+  /auth/profile/:
+    get:
+      operationId: auth_profile_retrieve
+      description: Retrieve and update user profile
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    put:
+      operationId: auth_profile_update
+      description: Retrieve and update user profile
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    patch:
+      operationId: auth_profile_partial_update
+      description: Retrieve and update user profile
+      tags:
+      - auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /auth/profile/change-password/:
+    post:
+      operationId: auth_profile_change_password_create
+      description: Change user password
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /auth/profile/delete-picture/:
+    delete:
+      operationId: auth_profile_delete_picture_destroy
+      description: Delete profile picture
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /auth/profile/upload-picture/:
+    post:
+      operationId: auth_profile_upload_picture_create
+      description: Upload profile picture
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /auth/register/:
+    post:
+      operationId: auth_register_create
+      description: User registration endpoint
+      tags:
+      - auth
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /chat/direct-message/:
+    post:
+      operationId: chat_direct_message_create
+      description: Create or get direct message room with another user
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/messages/:
+    get:
+      operationId: chat_messages_list
+      description: List messages for a specific chat room
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessageListList'
+          description: ''
+  /chat/messages/{id}/:
+    get:
+      operationId: chat_messages_retrieve
+      description: Retrieve a specific message
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageDetail'
+          description: ''
+  /chat/messages/{id}/delete/:
+    delete:
+      operationId: chat_messages_delete_destroy
+      description: Delete a message (message sender or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /chat/messages/{id}/update/:
+    put:
+      operationId: chat_messages_update_update
+      description: Update a message (message sender or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageUpdate'
+          description: ''
+    patch:
+      operationId: chat_messages_update_partial_update
+      description: Update a message (message sender or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMessageUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageUpdate'
+          description: ''
+  /chat/messages/create/:
+    post:
+      operationId: chat_messages_create_create
+      description: Create a new message
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MessageCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MessageCreate'
+          description: ''
+  /chat/rooms/:
+    get:
+      operationId: chat_rooms_list
+      description: List chat rooms for the logged-in user
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedChatRoomListList'
+          description: ''
+  /chat/rooms/{id}/:
+    get:
+      operationId: chat_rooms_retrieve
+      description: Retrieve a specific chat room
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatRoomDetail'
+          description: ''
+  /chat/rooms/{id}/delete/:
+    delete:
+      operationId: chat_rooms_delete_destroy
+      description: Delete a chat room (room creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /chat/rooms/{id}/update/:
+    put:
+      operationId: chat_rooms_update_update
+      description: Update a chat room (room creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatRoomCreateUpdate'
+          description: ''
+    patch:
+      operationId: chat_rooms_update_partial_update
+      description: Update a chat room (room creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedChatRoomCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedChatRoomCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedChatRoomCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatRoomCreateUpdate'
+          description: ''
+  /chat/rooms/{room_id}/add-participant/:
+    post:
+      operationId: chat_rooms_add_participant_create
+      description: Add participant to chat room
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/rooms/{room_id}/mark-read/:
+    post:
+      operationId: chat_rooms_mark_read_create
+      description: Mark all messages in a room as read for the current user
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/rooms/{room_id}/messages/:
+    get:
+      operationId: chat_rooms_messages_list
+      description: List messages for a specific chat room
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMessageListList'
+          description: ''
+  /chat/rooms/{room_id}/remove-participant/:
+    post:
+      operationId: chat_rooms_remove_participant_create
+      description: Remove participant from chat room
+      parameters:
+      - in: path
+        name: room_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/rooms/create/:
+    post:
+      operationId: chat_rooms_create_create
+      description: Create a new chat room
+      tags:
+      - chat
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ChatRoomCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChatRoomCreateUpdate'
+          description: ''
+  /chat/stats/:
+    get:
+      operationId: chat_stats_retrieve
+      description: Get chat statistics (admin only)
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/summary/:
+    get:
+      operationId: chat_summary_retrieve
+      description: Get user's chat summary
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /chat/types/:
+    get:
+      operationId: chat_types_retrieve
+      description: Get available room types
+      tags:
+      - chat
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /events/:
+    get:
+      operationId: events_list
+      description: List all events with filtering options
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedEventListList'
+          description: ''
+  /events/{event_id}/rsvp/:
+    post:
+      operationId: events_rsvp_create
+      description: Create or update RSVP for an event
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /events/{event_id}/rsvp-status/:
+    get:
+      operationId: events_rsvp_status_retrieve
+      description: Get user's RSVP status for a specific event
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /events/{event_id}/rsvp/delete/:
+    delete:
+      operationId: events_rsvp_delete_destroy
+      description: Delete RSVP for an event
+      parameters:
+      - in: path
+        name: event_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/{id}/:
+    get:
+      operationId: events_retrieve
+      description: Retrieve a specific event
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventDetail'
+          description: ''
+  /events/{id}/attendees/:
+    get:
+      operationId: events_attendees_retrieve
+      description: Get attendees for a specific event
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventAttendees'
+          description: ''
+  /events/{id}/delete/:
+    delete:
+      operationId: events_delete_destroy
+      description: Delete an event (admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /events/{id}/update/:
+    put:
+      operationId: events_update_update
+      description: Update an event (admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCreateUpdate'
+          description: ''
+    patch:
+      operationId: events_update_partial_update
+      description: Update an event (admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedEventCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedEventCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedEventCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCreateUpdate'
+          description: ''
+  /events/categories/:
+    get:
+      operationId: events_categories_retrieve
+      description: Get available event categories
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+  /events/create/:
+    post:
+      operationId: events_create_create
+      description: Create a new event (admin only)
+      tags:
+      - events
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/EventCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EventCreateUpdate'
+          description: ''
+  /events/my-events/:
+    get:
+      operationId: events_my_events_list
+      description: Get events for the logged-in user (created and RSVPed)
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserEventsList'
+          description: ''
+  /events/stats/:
+    get:
+      operationId: events_stats_retrieve
+      description: Get event statistics (admin only)
+      tags:
+      - events
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/categories/:
+    get:
+      operationId: forum_categories_retrieve
+      description: Get available thread categories
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/my-posts/:
+    get:
+      operationId: forum_my_posts_retrieve
+      description: Get posts made by the logged-in user
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/my-threads/:
+    get:
+      operationId: forum_my_threads_retrieve
+      description: Get threads created by the logged-in user
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/posts/:
+    get:
+      operationId: forum_posts_list
+      description: List posts for a specific thread
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostListList'
+          description: ''
+  /forum/posts/{id}/:
+    get:
+      operationId: forum_posts_retrieve
+      description: Retrieve a specific post
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostDetail'
+          description: ''
+  /forum/posts/{id}/delete/:
+    delete:
+      operationId: forum_posts_delete_destroy
+      description: Delete a post (post author or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /forum/posts/{id}/update/:
+    put:
+      operationId: forum_posts_update_update
+      description: Update a post (post author or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostCreateUpdate'
+          description: ''
+    patch:
+      operationId: forum_posts_update_partial_update
+      description: Update a post (post author or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedPostCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostCreateUpdate'
+          description: ''
+  /forum/posts/{post_id}/like/:
+    post:
+      operationId: forum_posts_like_create
+      description: Like a post
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/posts/{post_id}/unlike/:
+    post:
+      operationId: forum_posts_unlike_create
+      description: Unlike a post
+      parameters:
+      - in: path
+        name: post_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/posts/create/:
+    post:
+      operationId: forum_posts_create_create
+      description: Create a new post
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PostCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PostCreateUpdate'
+          description: ''
+  /forum/recent-posts/:
+    get:
+      operationId: forum_recent_posts_retrieve
+      description: Get recent posts across all threads
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/stats/posts/:
+    get:
+      operationId: forum_stats_posts_retrieve
+      description: Get post statistics (admin only)
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/stats/threads/:
+    get:
+      operationId: forum_stats_threads_retrieve
+      description: Get forum statistics (admin only)
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/summary/:
+    get:
+      operationId: forum_summary_retrieve
+      description: Get user's forum summary
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /forum/threads/:
+    get:
+      operationId: forum_threads_list
+      description: List all active threads with filtering and search
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedThreadListList'
+          description: ''
+  /forum/threads/{id}/:
+    get:
+      operationId: forum_threads_retrieve
+      description: Retrieve a specific thread and increment view count
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadDetail'
+          description: ''
+  /forum/threads/{id}/delete/:
+    delete:
+      operationId: forum_threads_delete_destroy
+      description: Delete a thread (thread creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /forum/threads/{id}/update/:
+    put:
+      operationId: forum_threads_update_update
+      description: Update a thread (thread creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadCreateUpdate'
+          description: ''
+    patch:
+      operationId: forum_threads_update_partial_update
+      description: Update a thread (thread creator or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedThreadCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadCreateUpdate'
+          description: ''
+  /forum/threads/{thread_id}/posts/:
+    get:
+      operationId: forum_threads_posts_list
+      description: List posts for a specific thread
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      - in: path
+        name: thread_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - forum
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedPostListList'
+          description: ''
+  /forum/threads/create/:
+    post:
+      operationId: forum_threads_create_create
+      description: Create a new thread
+      tags:
+      - forum
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ThreadCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ThreadCreateUpdate'
+          description: ''
+  /jobs/:
+    get:
+      operationId: jobs_list
+      description: List all active jobs with filtering and search
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedJobListList'
+          description: ''
+  /jobs/{job_id}/applications/:
+    get:
+      operationId: jobs_applications_list_2
+      description: List applications for a specific job (job poster or admin only)
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: integer
+        required: true
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedApplicationListList'
+          description: ''
+  /jobs/{id}/:
+    get:
+      operationId: jobs_retrieve
+      description: Retrieve a specific job
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobDetail'
+          description: ''
+  /jobs/{id}/delete/:
+    delete:
+      operationId: jobs_delete_destroy
+      description: Delete a job posting (job poster or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /jobs/{id}/update/:
+    put:
+      operationId: jobs_update_update
+      description: Update a job posting (job poster or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobCreateUpdate'
+          description: ''
+    patch:
+      operationId: jobs_update_partial_update
+      description: Update a job posting (job poster or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedJobCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedJobCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedJobCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobCreateUpdate'
+          description: ''
+  /jobs/applications/:
+    get:
+      operationId: jobs_applications_list
+      description: List job applications for the logged-in user
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedApplicationListList'
+          description: ''
+  /jobs/applications/{id}/:
+    get:
+      operationId: jobs_applications_retrieve
+      description: Retrieve a specific application
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetail'
+          description: ''
+  /jobs/applications/{id}/delete/:
+    delete:
+      operationId: jobs_applications_delete_destroy
+      description: Delete an application (applicant or job poster or admin)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /jobs/applications/{id}/update/:
+    put:
+      operationId: jobs_applications_update_update
+      description: Update application status (job poster or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationUpdate'
+          description: ''
+    patch:
+      operationId: jobs_applications_update_partial_update
+      description: Update application status (job poster or admin only)
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedApplicationUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedApplicationUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedApplicationUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationUpdate'
+          description: ''
+  /jobs/applications/create/:
+    post:
+      operationId: jobs_applications_create_create
+      description: Create a new job application
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ApplicationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationCreate'
+          description: ''
+  /jobs/categories/:
+    get:
+      operationId: jobs_categories_retrieve
+      description: Get available job categories and filters
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /jobs/create/:
+    post:
+      operationId: jobs_create_create
+      description: Create a new job posting (alumni/admin only)
+      tags:
+      - jobs
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/JobCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/JobCreateUpdate'
+          description: ''
+  /jobs/my-applications/:
+    get:
+      operationId: jobs_my_applications_retrieve
+      description: Get applications submitted by the logged-in user
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /jobs/my-jobs/:
+    get:
+      operationId: jobs_my_jobs_retrieve
+      description: Get jobs posted by the logged-in user
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /jobs/stats/:
+    get:
+      operationId: jobs_stats_retrieve
+      description: Get job statistics (admin only)
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /jobs/summary/:
+    get:
+      operationId: jobs_summary_retrieve
+      description: Get user's job summary
+      tags:
+      - jobs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/mentors/:
+    get:
+      operationId: mentorships_mentors_retrieve
+      description: Get list of available mentors
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/requests/:
+    get:
+      operationId: mentorships_requests_list
+      description: List mentorship requests for the logged-in user
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMentorshipRequestListList'
+          description: ''
+  /mentorships/requests/{id}/:
+    get:
+      operationId: mentorships_requests_retrieve
+      description: Retrieve a specific mentorship request
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipRequestDetail'
+          description: ''
+  /mentorships/requests/{request_id}/update/:
+    post:
+      operationId: mentorships_requests_update_create
+      description: Accept or reject a mentorship request (mentor only)
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/requests/create/:
+    post:
+      operationId: mentorships_requests_create_create
+      description: Create a new mentorship request
+      tags:
+      - mentorships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorshipRequestCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorshipRequestCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorshipRequestCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipRequestCreate'
+          description: ''
+  /mentorships/requests/pending/:
+    get:
+      operationId: mentorships_requests_pending_retrieve
+      description: Get pending requests for the logged-in mentor
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/sessions/:
+    get:
+      operationId: mentorships_sessions_list
+      description: List mentorship sessions for the logged-in user
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedMentorshipSessionListList'
+          description: ''
+  /mentorships/sessions/{id}/:
+    get:
+      operationId: mentorships_sessions_retrieve
+      description: Retrieve a specific mentorship session
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipSessionDetail'
+          description: ''
+  /mentorships/sessions/{id}/delete/:
+    delete:
+      operationId: mentorships_sessions_delete_destroy
+      description: Delete a mentorship session
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /mentorships/sessions/{id}/update/:
+    put:
+      operationId: mentorships_sessions_update_update
+      description: Update a mentorship session
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipSessionCreateUpdate'
+          description: ''
+    patch:
+      operationId: mentorships_sessions_update_partial_update
+      description: Update a mentorship session
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorshipSessionCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorshipSessionCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedMentorshipSessionCreateUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipSessionCreateUpdate'
+          description: ''
+  /mentorships/sessions/{session_id}/reschedule/:
+    post:
+      operationId: mentorships_sessions_reschedule_create
+      description: Reschedule a mentorship session
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/sessions/{session_id}/status/:
+    post:
+      operationId: mentorships_sessions_status_create
+      description: Update session status (complete, cancel, etc.)
+      parameters:
+      - in: path
+        name: session_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/sessions/create/:
+    post:
+      operationId: mentorships_sessions_create_create
+      description: Create a new mentorship session
+      tags:
+      - mentorships
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/MentorshipSessionCreateUpdateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorshipSessionCreateUpdate'
+          description: ''
+  /mentorships/stats/:
+    get:
+      operationId: mentorships_stats_retrieve
+      description: Get mentorship statistics (admin only)
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /mentorships/summary/:
+    get:
+      operationId: mentorships_summary_retrieve
+      description: Get user's mentorship summary
+      tags:
+      - mentorships
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /notifications/:
+    get:
+      operationId: notifications_list
+      description: List notifications for the logged-in user
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedNotificationListList'
+          description: ''
+  /notifications/{notification_id}/:
+    get:
+      operationId: notifications_retrieve
+      description: Retrieve and update a specific notification
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+    put:
+      operationId: notifications_update
+      description: Retrieve and update a specific notification
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+    patch:
+      operationId: notifications_partial_update
+      description: Retrieve and update a specific notification
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedNotificationRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Notification'
+          description: ''
+  /notifications/{notification_id}/delete/:
+    delete:
+      operationId: notifications_delete_destroy
+      description: Delete a specific notification
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /notifications/{notification_id}/mark-read/:
+    post:
+      operationId: notifications_mark_read_create
+      description: Mark a specific notification as read
+      parameters:
+      - in: path
+        name: notification_id
+        schema:
+          type: integer
+        required: true
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /notifications/bulk-create/:
+    post:
+      operationId: notifications_bulk_create_create
+      description: Create notifications for multiple users (admin/system use)
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /notifications/create/:
+    post:
+      operationId: notifications_create_create
+      description: Create notifications (admin/system use)
+      tags:
+      - notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NotificationCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/NotificationCreateRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/NotificationCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationCreate'
+          description: ''
+  /notifications/delete-all/:
+    delete:
+      operationId: notifications_delete_all_destroy
+      description: Delete all notifications for the logged-in user
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /notifications/mark-all-read/:
+    post:
+      operationId: notifications_mark_all_read_create
+      description: Mark all notifications as read for the logged-in user
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /notifications/stats/:
+    get:
+      operationId: notifications_stats_retrieve
+      description: Get notification statistics for the logged-in user
+      tags:
+      - notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /users/jwt/obtain/:
+    post:
+      operationId: users_jwt_obtain_create
+      description: Custom JWT token obtain view with additional user data
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenObtainPairRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenObtainPair'
+          description: ''
+  /users/jwt/refresh/:
+    post:
+      operationId: users_jwt_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /users/list/:
+    get:
+      operationId: users_list_list
+      description: List all users (admin only)
+      parameters:
+      - name: ordering
+        required: false
+        in: query
+        description: Which field to use when ordering the results.
+        schema:
+          type: string
+      - name: page
+        required: false
+        in: query
+        description: A page number within the paginated result set.
+        schema:
+          type: integer
+      - name: search
+        required: false
+        in: query
+        description: A search term.
+        schema:
+          type: string
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaginatedUserListList'
+          description: ''
+  /users/profile/:
+    get:
+      operationId: users_profile_retrieve
+      description: Retrieve and update user profile
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    put:
+      operationId: users_profile_update
+      description: Retrieve and update user profile
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/UserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    patch:
+      operationId: users_profile_partial_update
+      description: Retrieve and update user profile
+      tags:
+      - users
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /users/profile/change-password/:
+    post:
+      operationId: users_profile_change_password_create
+      description: Change user password
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /users/profile/delete-picture/:
+    delete:
+      operationId: users_profile_delete_picture_destroy
+      description: Delete profile picture
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /users/profile/upload-picture/:
+    post:
+      operationId: users_profile_upload_picture_create
+      description: Upload profile picture
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          description: No response body
+  /users/register/:
+    post:
+      operationId: users_register_create
+      description: User registration endpoint
+      tags:
+      - users
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          description: No response body
+components:
+  schemas:
+    ApplicationCreate:
+      type: object
+      description: Serializer for creating job applications
+      properties:
+        job:
+          type: integer
+          description: Job being applied for
+        resume:
+          type: string
+          format: uri
+          description: Applicant resume file
+        cover_letter:
+          type: string
+          description: Cover letter from applicant
+        expected_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Expected salary from applicant
+        availability_date:
+          type: string
+          format: date
+          nullable: true
+          description: When applicant is available to start
+        notes:
+          type: string
+          description: Additional notes from applicant
+      required:
+      - job
+      - resume
+    ApplicationCreateRequest:
+      type: object
+      description: Serializer for creating job applications
+      properties:
+        job:
+          type: integer
+          description: Job being applied for
+        resume:
+          type: string
+          format: binary
+          description: Applicant resume file
+        cover_letter:
+          type: string
+          description: Cover letter from applicant
+        expected_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Expected salary from applicant
+        availability_date:
+          type: string
+          format: date
+          nullable: true
+          description: When applicant is available to start
+        notes:
+          type: string
+          description: Additional notes from applicant
+      required:
+      - job
+      - resume
+    ApplicationDetail:
+      type: object
+      description: Serializer for detailed application view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        job:
+          type: integer
+          description: Job being applied for
+        job_title:
+          type: string
+          readOnly: true
+        job_company:
+          type: string
+          readOnly: true
+        job_description:
+          type: string
+          readOnly: true
+        applicant:
+          type: integer
+          description: User applying for the job
+        applicant_name:
+          type: string
+          readOnly: true
+        applicant_username:
+          type: string
+          readOnly: true
+        applicant_email:
+          type: string
+          readOnly: true
+        applicant_role:
+          type: string
+          readOnly: true
+        resume:
+          type: string
+          format: uri
+          description: Applicant resume file
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status091Enum'
+          description: |-
+            Application status
+
+            * `applied` - Applied
+            * `shortlisted` - Shortlisted
+            * `rejected` - Rejected
+            * `hired` - Hired
+        status_display:
+          type: string
+          readOnly: true
+        cover_letter:
+          type: string
+          description: Cover letter from applicant
+        expected_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Expected salary from applicant
+        availability_date:
+          type: string
+          format: date
+          nullable: true
+          description: When applicant is available to start
+        notes:
+          type: string
+          description: Additional notes from applicant
+        interview_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Scheduled interview date
+        interview_notes:
+          type: string
+          description: Interview notes and feedback
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the application was submitted
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the application was last updated
+      required:
+      - applicant
+      - job
+      - resume
+    ApplicationList:
+      type: object
+      description: Serializer for application list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        job:
+          type: integer
+          description: Job being applied for
+        job_title:
+          type: string
+          readOnly: true
+        job_company:
+          type: string
+          readOnly: true
+        applicant:
+          type: integer
+          description: User applying for the job
+        applicant_name:
+          type: string
+          readOnly: true
+        applicant_username:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status091Enum'
+          description: |-
+            Application status
+
+            * `applied` - Applied
+            * `shortlisted` - Shortlisted
+            * `rejected` - Rejected
+            * `hired` - Hired
+        status_display:
+          type: string
+          readOnly: true
+        expected_salary:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Expected salary from applicant
+        availability_date:
+          type: string
+          format: date
+          nullable: true
+          description: When applicant is available to start
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the application was submitted
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the application was last updated
+      required:
+      - applicant
+      - job
+    ApplicationUpdate:
+      type: object
+      description: Serializer for updating application status (employer only)
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status091Enum'
+          description: |-
+            Application status
+
+            * `applied` - Applied
+            * `shortlisted` - Shortlisted
+            * `rejected` - Rejected
+            * `hired` - Hired
+        interview_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Scheduled interview date
+        interview_notes:
+          type: string
+          description: Interview notes and feedback
+    ApplicationUpdateRequest:
+      type: object
+      description: Serializer for updating application status (employer only)
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status091Enum'
+          description: |-
+            Application status
+
+            * `applied` - Applied
+            * `shortlisted` - Shortlisted
+            * `rejected` - Rejected
+            * `hired` - Hired
+        interview_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Scheduled interview date
+        interview_notes:
+          type: string
+          description: Interview notes and feedback
+    Category2f9Enum:
+      enum:
+      - workshop
+      - seminar
+      - networking
+      - conference
+      - social
+      - career
+      - academic
+      - other
+      type: string
+      description: |-
+        * `workshop` - Workshop
+        * `seminar` - Seminar
+        * `networking` - Networking
+        * `conference` - Conference
+        * `social` - Social
+        * `career` - Career
+        * `academic` - Academic
+        * `other` - Other
+    ChatRoomCreateUpdate:
+      type: object
+      description: Serializer for creating and updating chat rooms
+      properties:
+        name:
+          type: string
+          description: Chat room name
+          maxLength: 200
+        description:
+          type: string
+          description: Chat room description
+        room_type:
+          allOf:
+          - $ref: '#/components/schemas/ChatRoomTypeEnum'
+          description: |-
+            Type of chat room
+
+            * `direct` - Direct Message
+            * `group` - Group Chat
+            * `public` - Public Room
+        is_private:
+          type: boolean
+          description: Whether the chat room is private
+        max_participants:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of participants (optional)
+        participant_ids:
+          type: array
+          items:
+            type: integer
+          description: List of participant user IDs
+      required:
+      - name
+    ChatRoomCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating chat rooms
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Chat room name
+          maxLength: 200
+        description:
+          type: string
+          description: Chat room description
+        room_type:
+          allOf:
+          - $ref: '#/components/schemas/ChatRoomTypeEnum'
+          description: |-
+            Type of chat room
+
+            * `direct` - Direct Message
+            * `group` - Group Chat
+            * `public` - Public Room
+        is_private:
+          type: boolean
+          description: Whether the chat room is private
+        max_participants:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of participants (optional)
+        participant_ids:
+          type: array
+          items:
+            type: integer
+          description: List of participant user IDs
+      required:
+      - name
+    ChatRoomDetail:
+      type: object
+      description: Serializer for detailed chat room view
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the chat room
+        name:
+          type: string
+          description: Chat room name
+          maxLength: 200
+        description:
+          type: string
+          description: Chat room description
+        room_type:
+          allOf:
+          - $ref: '#/components/schemas/ChatRoomTypeEnum'
+          description: |-
+            Type of chat room
+
+            * `direct` - Direct Message
+            * `group` - Group Chat
+            * `public` - Public Room
+        room_type_display:
+          type: string
+          readOnly: true
+        created_by:
+          type: integer
+          description: User who created the chat room
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        created_by_role:
+          type: string
+          readOnly: true
+        participants:
+          type: string
+          readOnly: true
+        participants_count:
+          type: string
+          readOnly: true
+        is_private:
+          type: boolean
+          description: Whether the chat room is private
+        max_participants:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of participants (optional)
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last message was sent
+        last_message_by:
+          type: integer
+          nullable: true
+          description: User who sent the last message
+        last_message_by_name:
+          type: string
+          readOnly: true
+        last_message_by_username:
+          type: string
+          readOnly: true
+        message_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of messages in the room
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the chat room was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the chat room was last updated
+      required:
+      - created_by
+      - name
+    ChatRoomList:
+      type: object
+      description: Serializer for chat room list display
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the chat room
+        name:
+          type: string
+          description: Chat room name
+          maxLength: 200
+        description:
+          type: string
+          description: Chat room description
+        room_type:
+          allOf:
+          - $ref: '#/components/schemas/ChatRoomTypeEnum'
+          description: |-
+            Type of chat room
+
+            * `direct` - Direct Message
+            * `group` - Group Chat
+            * `public` - Public Room
+        room_type_display:
+          type: string
+          readOnly: true
+        created_by:
+          type: integer
+          description: User who created the chat room
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        is_private:
+          type: boolean
+          description: Whether the chat room is private
+        max_participants:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of participants (optional)
+        participants_count:
+          type: string
+          readOnly: true
+        last_message_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last message was sent
+        last_message_by:
+          type: integer
+          nullable: true
+          description: User who sent the last message
+        last_message_by_name:
+          type: string
+          readOnly: true
+        last_message_by_username:
+          type: string
+          readOnly: true
+        message_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of messages in the room
+        unread_count:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the chat room was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the chat room was last updated
+      required:
+      - created_by
+      - name
+    ChatRoomTypeEnum:
+      enum:
+      - direct
+      - group
+      - public
+      type: string
+      description: |-
+        * `direct` - Direct Message
+        * `group` - Group Chat
+        * `public` - Public Room
+    EventAttendees:
+      type: object
+      description: Serializer for event attendees list
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Event title
+          maxLength: 200
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        attendees_count:
+          type: string
+          readOnly: true
+        going_count:
+          type: string
+          readOnly: true
+        maybe_count:
+          type: string
+          readOnly: true
+        not_going_count:
+          type: string
+          readOnly: true
+        attendees:
+          type: string
+          readOnly: true
+        going_attendees:
+          type: string
+          readOnly: true
+        maybe_attendees:
+          type: string
+          readOnly: true
+        not_going_attendees:
+          type: string
+          readOnly: true
+      required:
+      - date
+      - title
+    EventCreateUpdate:
+      type: object
+      description: Serializer for creating and updating events (admin only)
+      properties:
+        title:
+          type: string
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          description: Event location
+          maxLength: 200
+        max_attendees:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of attendees (optional)
+        is_active:
+          type: boolean
+          description: Whether the event is active
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        image:
+          type: string
+          format: uri
+          nullable: true
+          description: Event image
+      required:
+      - date
+      - description
+      - location
+      - title
+    EventCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating events (admin only)
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          minLength: 1
+          description: Event location
+          maxLength: 200
+        max_attendees:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of attendees (optional)
+        is_active:
+          type: boolean
+          description: Whether the event is active
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        image:
+          type: string
+          format: binary
+          nullable: true
+          description: Event image
+      required:
+      - date
+      - description
+      - location
+      - title
+    EventDetail:
+      type: object
+      description: Serializer for detailed event view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          description: Event location
+          maxLength: 200
+        created_by:
+          type: integer
+          description: User who created the event
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        created_by_role:
+          type: string
+          readOnly: true
+        max_attendees:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of attendees (optional)
+        is_active:
+          type: boolean
+          description: Whether the event is active
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the event was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the event was last updated
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        category_display:
+          type: string
+          readOnly: true
+        attendees_count:
+          type: string
+          readOnly: true
+        going_count:
+          type: string
+          readOnly: true
+        maybe_count:
+          type: string
+          readOnly: true
+        not_going_count:
+          type: string
+          readOnly: true
+        is_past:
+          type: string
+          readOnly: true
+        is_upcoming:
+          type: string
+          readOnly: true
+        is_full:
+          type: string
+          readOnly: true
+        can_rsvp:
+          type: string
+          readOnly: true
+        user_rsvp:
+          type: string
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          description: Event image
+        image_url:
+          type: string
+          readOnly: true
+      required:
+      - created_by
+      - date
+      - description
+      - location
+      - title
+    EventList:
+      type: object
+      description: Serializer for event list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          description: Event location
+          maxLength: 200
+        created_by:
+          type: integer
+          description: User who created the event
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        max_attendees:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of attendees (optional)
+        is_active:
+          type: boolean
+          description: Whether the event is active
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the event was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the event was last updated
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        category_display:
+          type: string
+          readOnly: true
+        attendees_count:
+          type: string
+          readOnly: true
+        going_count:
+          type: string
+          readOnly: true
+        maybe_count:
+          type: string
+          readOnly: true
+        is_past:
+          type: string
+          readOnly: true
+        is_upcoming:
+          type: string
+          readOnly: true
+        is_full:
+          type: string
+          readOnly: true
+        user_rsvp_status:
+          type: string
+          readOnly: true
+        image:
+          type: string
+          format: uri
+          nullable: true
+          description: Event image
+        image_url:
+          type: string
+          readOnly: true
+      required:
+      - created_by
+      - date
+      - description
+      - location
+      - title
+    ExperienceLevelEnum:
+      enum:
+      - entry
+      - mid
+      - senior
+      - executive
+      type: string
+      description: |-
+        * `entry` - Entry Level
+        * `mid` - Mid Level
+        * `senior` - Senior Level
+        * `executive` - Executive Level
+    ForumCategoryEnum:
+      enum:
+      - general
+      - academic
+      - career
+      - alumni
+      - events
+      - jobs
+      - mentorship
+      - technical
+      - off_topic
+      type: string
+      description: |-
+        * `general` - General Discussion
+        * `academic` - Academic
+        * `career` - Career
+        * `alumni` - Alumni
+        * `events` - Events
+        * `jobs` - Jobs
+        * `mentorship` - Mentorship
+        * `technical` - Technical
+        * `off_topic` - Off Topic
+    JobCreateUpdate:
+      type: object
+      description: Serializer for creating and updating jobs
+      properties:
+        title:
+          type: string
+          description: Job title
+          maxLength: 200
+        description:
+          type: string
+          description: Job description and requirements
+        company:
+          type: string
+          description: Company name
+          maxLength: 200
+        location:
+          type: string
+          description: Job location
+          maxLength: 200
+        deadline:
+          type: string
+          format: date-time
+          description: Application deadline
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/JobTypeEnum'
+          description: |-
+            Type of employment
+
+            * `full_time` - Full Time
+            * `part_time` - Part Time
+            * `contract` - Contract
+            * `internship` - Internship
+            * `freelance` - Freelance
+            * `temporary` - Temporary
+        experience_level:
+          allOf:
+          - $ref: '#/components/schemas/ExperienceLevelEnum'
+          description: |-
+            Required experience level
+
+            * `entry` - Entry Level
+            * `mid` - Mid Level
+            * `senior` - Senior Level
+            * `executive` - Executive Level
+        salary_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Minimum salary
+        salary_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum salary
+        requirements:
+          type: string
+          description: Job requirements and qualifications
+        benefits:
+          type: string
+          description: Job benefits and perks
+        is_remote:
+          type: boolean
+          description: Whether the job allows remote work
+      required:
+      - company
+      - deadline
+      - description
+      - location
+      - title
+    JobCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating jobs
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Job title
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          description: Job description and requirements
+        company:
+          type: string
+          minLength: 1
+          description: Company name
+          maxLength: 200
+        location:
+          type: string
+          minLength: 1
+          description: Job location
+          maxLength: 200
+        deadline:
+          type: string
+          format: date-time
+          description: Application deadline
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/JobTypeEnum'
+          description: |-
+            Type of employment
+
+            * `full_time` - Full Time
+            * `part_time` - Part Time
+            * `contract` - Contract
+            * `internship` - Internship
+            * `freelance` - Freelance
+            * `temporary` - Temporary
+        experience_level:
+          allOf:
+          - $ref: '#/components/schemas/ExperienceLevelEnum'
+          description: |-
+            Required experience level
+
+            * `entry` - Entry Level
+            * `mid` - Mid Level
+            * `senior` - Senior Level
+            * `executive` - Executive Level
+        salary_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Minimum salary
+        salary_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum salary
+        requirements:
+          type: string
+          description: Job requirements and qualifications
+        benefits:
+          type: string
+          description: Job benefits and perks
+        is_remote:
+          type: boolean
+          description: Whether the job allows remote work
+      required:
+      - company
+      - deadline
+      - description
+      - location
+      - title
+    JobDetail:
+      type: object
+      description: Serializer for detailed job view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Job title
+          maxLength: 200
+        description:
+          type: string
+          description: Job description and requirements
+        company:
+          type: string
+          description: Company name
+          maxLength: 200
+        location:
+          type: string
+          description: Job location
+          maxLength: 200
+        posted_by:
+          type: integer
+          description: User who posted the job
+        posted_by_name:
+          type: string
+          readOnly: true
+        posted_by_username:
+          type: string
+          readOnly: true
+        posted_by_role:
+          type: string
+          readOnly: true
+        posted_by_industry:
+          type: string
+          readOnly: true
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/JobTypeEnum'
+          description: |-
+            Type of employment
+
+            * `full_time` - Full Time
+            * `part_time` - Part Time
+            * `contract` - Contract
+            * `internship` - Internship
+            * `freelance` - Freelance
+            * `temporary` - Temporary
+        employment_type_display:
+          type: string
+          readOnly: true
+        experience_level:
+          allOf:
+          - $ref: '#/components/schemas/ExperienceLevelEnum'
+          description: |-
+            Required experience level
+
+            * `entry` - Entry Level
+            * `mid` - Mid Level
+            * `senior` - Senior Level
+            * `executive` - Executive Level
+        experience_level_display:
+          type: string
+          readOnly: true
+        salary_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Minimum salary
+        salary_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum salary
+        requirements:
+          type: string
+          description: Job requirements and qualifications
+        benefits:
+          type: string
+          description: Job benefits and perks
+        is_remote:
+          type: boolean
+          description: Whether the job allows remote work
+        deadline:
+          type: string
+          format: date-time
+          description: Application deadline
+        is_expired:
+          type: string
+          readOnly: true
+        is_accepting_applications:
+          type: string
+          readOnly: true
+        application_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of applications received
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the job was posted
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the job was last updated
+      required:
+      - company
+      - deadline
+      - description
+      - location
+      - posted_by
+      - title
+    JobList:
+      type: object
+      description: Serializer for job list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Job title
+          maxLength: 200
+        company:
+          type: string
+          description: Company name
+          maxLength: 200
+        location:
+          type: string
+          description: Job location
+          maxLength: 200
+        posted_by:
+          type: integer
+          description: User who posted the job
+        posted_by_name:
+          type: string
+          readOnly: true
+        posted_by_username:
+          type: string
+          readOnly: true
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/JobTypeEnum'
+          description: |-
+            Type of employment
+
+            * `full_time` - Full Time
+            * `part_time` - Part Time
+            * `contract` - Contract
+            * `internship` - Internship
+            * `freelance` - Freelance
+            * `temporary` - Temporary
+        employment_type_display:
+          type: string
+          readOnly: true
+        experience_level:
+          allOf:
+          - $ref: '#/components/schemas/ExperienceLevelEnum'
+          description: |-
+            Required experience level
+
+            * `entry` - Entry Level
+            * `mid` - Mid Level
+            * `senior` - Senior Level
+            * `executive` - Executive Level
+        experience_level_display:
+          type: string
+          readOnly: true
+        salary_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Minimum salary
+        salary_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum salary
+        is_remote:
+          type: boolean
+          description: Whether the job allows remote work
+        deadline:
+          type: string
+          format: date-time
+          description: Application deadline
+        is_expired:
+          type: string
+          readOnly: true
+        is_accepting_applications:
+          type: string
+          readOnly: true
+        application_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of applications received
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the job was posted
+      required:
+      - company
+      - deadline
+      - location
+      - posted_by
+      - title
+    JobTypeEnum:
+      enum:
+      - full_time
+      - part_time
+      - contract
+      - internship
+      - freelance
+      - temporary
+      type: string
+      description: |-
+        * `full_time` - Full Time
+        * `part_time` - Part Time
+        * `contract` - Contract
+        * `internship` - Internship
+        * `freelance` - Freelance
+        * `temporary` - Temporary
+    MentorshipRequestCreate:
+      type: object
+      description: Serializer for creating mentorship requests
+      properties:
+        mentor:
+          type: integer
+          description: Mentor being requested
+        subject:
+          type: string
+          description: Subject or topic for mentorship
+          maxLength: 200
+        message:
+          type: string
+          description: Message from student to mentor
+        expected_duration:
+          type: string
+          description: Expected duration of mentorship
+          maxLength: 100
+        goals:
+          type: string
+          description: Student goals for the mentorship
+      required:
+      - mentor
+    MentorshipRequestCreateRequest:
+      type: object
+      description: Serializer for creating mentorship requests
+      properties:
+        mentor:
+          type: integer
+          description: Mentor being requested
+        subject:
+          type: string
+          description: Subject or topic for mentorship
+          maxLength: 200
+        message:
+          type: string
+          description: Message from student to mentor
+        expected_duration:
+          type: string
+          description: Expected duration of mentorship
+          maxLength: 100
+        goals:
+          type: string
+          description: Student goals for the mentorship
+      required:
+      - mentor
+    MentorshipRequestDetail:
+      type: object
+      description: Serializer for detailed mentorship request view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        student:
+          type: integer
+          description: Student requesting mentorship
+        student_name:
+          type: string
+          readOnly: true
+        student_username:
+          type: string
+          readOnly: true
+        student_role:
+          type: string
+          readOnly: true
+        student_faculty:
+          type: string
+          readOnly: true
+        student_industry:
+          type: string
+          readOnly: true
+        mentor:
+          type: integer
+          description: Mentor being requested
+        mentor_name:
+          type: string
+          readOnly: true
+        mentor_username:
+          type: string
+          readOnly: true
+        mentor_role:
+          type: string
+          readOnly: true
+        mentor_faculty:
+          type: string
+          readOnly: true
+        mentor_industry:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MentorshipStatusEnum'
+          description: |-
+            Status of the mentorship request
+
+            * `pending` - Pending
+            * `accepted` - Accepted
+            * `rejected` - Rejected
+        status_display:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          description: Subject or topic for mentorship
+          maxLength: 200
+        message:
+          type: string
+          description: Message from student to mentor
+        expected_duration:
+          type: string
+          description: Expected duration of mentorship
+          maxLength: 100
+        goals:
+          type: string
+          description: Student goals for the mentorship
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the request was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the request was last updated
+      required:
+      - mentor
+      - student
+    MentorshipRequestList:
+      type: object
+      description: Serializer for mentorship request list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        student:
+          type: integer
+          description: Student requesting mentorship
+        student_name:
+          type: string
+          readOnly: true
+        student_username:
+          type: string
+          readOnly: true
+        student_role:
+          type: string
+          readOnly: true
+        mentor:
+          type: integer
+          description: Mentor being requested
+        mentor_name:
+          type: string
+          readOnly: true
+        mentor_username:
+          type: string
+          readOnly: true
+        mentor_role:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/MentorshipStatusEnum'
+          description: |-
+            Status of the mentorship request
+
+            * `pending` - Pending
+            * `accepted` - Accepted
+            * `rejected` - Rejected
+        status_display:
+          type: string
+          readOnly: true
+        subject:
+          type: string
+          description: Subject or topic for mentorship
+          maxLength: 200
+        message:
+          type: string
+          description: Message from student to mentor
+        expected_duration:
+          type: string
+          description: Expected duration of mentorship
+          maxLength: 100
+        goals:
+          type: string
+          description: Student goals for the mentorship
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the request was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the request was last updated
+      required:
+      - mentor
+      - student
+    MentorshipSessionCreateUpdate:
+      type: object
+      description: Serializer for creating and updating mentorship sessions
+      properties:
+        mentor:
+          type: integer
+          description: Mentor conducting the session
+        mentee:
+          type: integer
+          description: Mentee attending the session
+        topic:
+          type: string
+          description: Topic or subject of the session
+          maxLength: 200
+        scheduled_date:
+          type: string
+          format: date-time
+          description: Scheduled date and time for the session
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Duration of the session in minutes
+        session_type:
+          allOf:
+          - $ref: '#/components/schemas/SessionTypeEnum'
+          description: |-
+            Type of mentorship session
+
+            * `one_on_one` - One-on-One
+            * `group` - Group Session
+            * `workshop` - Workshop
+            * `presentation` - Presentation
+            * `other` - Other
+        location:
+          type: string
+          description: Location for in-person sessions
+          maxLength: 200
+        meeting_link:
+          type: string
+          format: uri
+          description: Meeting link for online sessions
+          maxLength: 200
+        notes:
+          type: string
+          description: Session notes or agenda
+      required:
+      - mentee
+      - mentor
+      - scheduled_date
+      - topic
+    MentorshipSessionCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating mentorship sessions
+      properties:
+        mentor:
+          type: integer
+          description: Mentor conducting the session
+        mentee:
+          type: integer
+          description: Mentee attending the session
+        topic:
+          type: string
+          minLength: 1
+          description: Topic or subject of the session
+          maxLength: 200
+        scheduled_date:
+          type: string
+          format: date-time
+          description: Scheduled date and time for the session
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Duration of the session in minutes
+        session_type:
+          allOf:
+          - $ref: '#/components/schemas/SessionTypeEnum'
+          description: |-
+            Type of mentorship session
+
+            * `one_on_one` - One-on-One
+            * `group` - Group Session
+            * `workshop` - Workshop
+            * `presentation` - Presentation
+            * `other` - Other
+        location:
+          type: string
+          description: Location for in-person sessions
+          maxLength: 200
+        meeting_link:
+          type: string
+          format: uri
+          description: Meeting link for online sessions
+          maxLength: 200
+        notes:
+          type: string
+          description: Session notes or agenda
+      required:
+      - mentee
+      - mentor
+      - scheduled_date
+      - topic
+    MentorshipSessionDetail:
+      type: object
+      description: Serializer for detailed mentorship session view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mentor:
+          type: integer
+          description: Mentor conducting the session
+        mentor_name:
+          type: string
+          readOnly: true
+        mentor_username:
+          type: string
+          readOnly: true
+        mentor_role:
+          type: string
+          readOnly: true
+        mentee:
+          type: integer
+          description: Mentee attending the session
+        mentee_name:
+          type: string
+          readOnly: true
+        mentee_username:
+          type: string
+          readOnly: true
+        mentee_role:
+          type: string
+          readOnly: true
+        topic:
+          type: string
+          description: Topic or subject of the session
+          maxLength: 200
+        scheduled_date:
+          type: string
+          format: date-time
+          description: Scheduled date and time for the session
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Duration of the session in minutes
+        session_type:
+          allOf:
+          - $ref: '#/components/schemas/SessionTypeEnum'
+          description: |-
+            Type of mentorship session
+
+            * `one_on_one` - One-on-One
+            * `group` - Group Session
+            * `workshop` - Workshop
+            * `presentation` - Presentation
+            * `other` - Other
+        session_type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status242Enum'
+          description: |-
+            Status of the session
+
+            * `scheduled` - Scheduled
+            * `completed` - Completed
+            * `cancelled` - Cancelled
+            * `rescheduled` - Rescheduled
+        status_display:
+          type: string
+          readOnly: true
+        location:
+          type: string
+          description: Location for in-person sessions
+          maxLength: 200
+        meeting_link:
+          type: string
+          format: uri
+          description: Meeting link for online sessions
+          maxLength: 200
+        notes:
+          type: string
+          description: Session notes or agenda
+        feedback:
+          type: string
+          description: Session feedback or summary
+        is_past:
+          type: string
+          readOnly: true
+        is_upcoming:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the session was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the session was last updated
+      required:
+      - mentee
+      - mentor
+      - scheduled_date
+      - topic
+    MentorshipSessionList:
+      type: object
+      description: Serializer for mentorship session list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        mentor:
+          type: integer
+          description: Mentor conducting the session
+        mentor_name:
+          type: string
+          readOnly: true
+        mentor_username:
+          type: string
+          readOnly: true
+        mentee:
+          type: integer
+          description: Mentee attending the session
+        mentee_name:
+          type: string
+          readOnly: true
+        mentee_username:
+          type: string
+          readOnly: true
+        topic:
+          type: string
+          description: Topic or subject of the session
+          maxLength: 200
+        scheduled_date:
+          type: string
+          format: date-time
+          description: Scheduled date and time for the session
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Duration of the session in minutes
+        session_type:
+          allOf:
+          - $ref: '#/components/schemas/SessionTypeEnum'
+          description: |-
+            Type of mentorship session
+
+            * `one_on_one` - One-on-One
+            * `group` - Group Session
+            * `workshop` - Workshop
+            * `presentation` - Presentation
+            * `other` - Other
+        session_type_display:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status242Enum'
+          description: |-
+            Status of the session
+
+            * `scheduled` - Scheduled
+            * `completed` - Completed
+            * `cancelled` - Cancelled
+            * `rescheduled` - Rescheduled
+        status_display:
+          type: string
+          readOnly: true
+        location:
+          type: string
+          description: Location for in-person sessions
+          maxLength: 200
+        meeting_link:
+          type: string
+          format: uri
+          description: Meeting link for online sessions
+          maxLength: 200
+        is_past:
+          type: string
+          readOnly: true
+        is_upcoming:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the session was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the session was last updated
+      required:
+      - mentee
+      - mentor
+      - scheduled_date
+      - topic
+    MentorshipStatusEnum:
+      enum:
+      - pending
+      - accepted
+      - rejected
+      type: string
+      description: |-
+        * `pending` - Pending
+        * `accepted` - Accepted
+        * `rejected` - Rejected
+    MessageCreate:
+      type: object
+      description: Serializer for creating messages
+      properties:
+        chatroom:
+          type: string
+          format: uuid
+          description: Chat room this message belongs to
+        content:
+          type: string
+          description: Message content
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          description: |-
+            Type of message
+
+            * `text` - Text
+            * `image` - Image
+            * `file` - File
+            * `system` - System Message
+        reply_to:
+          type: string
+          format: uuid
+          description: Message this is replying to
+          nullable: true
+        attachment:
+          type: string
+          format: uri
+          nullable: true
+          description: File attachment for the message
+      required:
+      - chatroom
+      - content
+    MessageCreateRequest:
+      type: object
+      description: Serializer for creating messages
+      properties:
+        chatroom:
+          type: string
+          format: uuid
+          description: Chat room this message belongs to
+        content:
+          type: string
+          minLength: 1
+          description: Message content
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          description: |-
+            Type of message
+
+            * `text` - Text
+            * `image` - Image
+            * `file` - File
+            * `system` - System Message
+        reply_to:
+          type: string
+          format: uuid
+          description: Message this is replying to
+          nullable: true
+        attachment:
+          type: string
+          format: binary
+          nullable: true
+          description: File attachment for the message
+      required:
+      - chatroom
+      - content
+    MessageDetail:
+      type: object
+      description: Serializer for detailed message view
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the message
+        chatroom:
+          type: string
+          format: uuid
+          description: Chat room this message belongs to
+        sender:
+          type: integer
+          description: User who sent the message
+        sender_name:
+          type: string
+          readOnly: true
+        sender_username:
+          type: string
+          readOnly: true
+        sender_role:
+          type: string
+          readOnly: true
+        sender_faculty:
+          type: string
+          readOnly: true
+        sender_industry:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          description: Message content
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          description: |-
+            Type of message
+
+            * `text` - Text
+            * `image` - Image
+            * `file` - File
+            * `system` - System Message
+        message_type_display:
+          type: string
+          readOnly: true
+        is_edited:
+          type: boolean
+          description: Whether the message has been edited
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the message was last edited
+        is_deleted:
+          type: boolean
+          description: Whether the message has been deleted
+        deleted_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the message was deleted
+        reply_to:
+          type: string
+          format: uuid
+          description: Message this is replying to
+          nullable: true
+        reply_to_content:
+          type: string
+          readOnly: true
+        reply_to_sender:
+          type: string
+          readOnly: true
+        attachment:
+          type: string
+          format: uri
+          nullable: true
+          description: File attachment for the message
+        read_by_users:
+          type: string
+          readOnly: true
+        is_read:
+          type: string
+          readOnly: true
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the message was sent
+      required:
+      - chatroom
+      - content
+      - sender
+    MessageList:
+      type: object
+      description: Serializer for message list display
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+          description: Unique identifier for the message
+        chatroom:
+          type: string
+          format: uuid
+          description: Chat room this message belongs to
+        sender:
+          type: integer
+          description: User who sent the message
+        sender_name:
+          type: string
+          readOnly: true
+        sender_username:
+          type: string
+          readOnly: true
+        sender_role:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          description: Message content
+        message_type:
+          allOf:
+          - $ref: '#/components/schemas/MessageTypeEnum'
+          description: |-
+            Type of message
+
+            * `text` - Text
+            * `image` - Image
+            * `file` - File
+            * `system` - System Message
+        message_type_display:
+          type: string
+          readOnly: true
+        is_edited:
+          type: boolean
+          description: Whether the message has been edited
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the message was last edited
+        reply_to:
+          type: string
+          format: uuid
+          description: Message this is replying to
+          nullable: true
+        reply_to_content:
+          type: string
+          readOnly: true
+        reply_to_sender:
+          type: string
+          readOnly: true
+        attachment:
+          type: string
+          format: uri
+          nullable: true
+          description: File attachment for the message
+        is_read:
+          type: string
+          readOnly: true
+        timestamp:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the message was sent
+      required:
+      - chatroom
+      - content
+      - sender
+    MessageTypeEnum:
+      enum:
+      - text
+      - image
+      - file
+      - system
+      type: string
+      description: |-
+        * `text` - Text
+        * `image` - Image
+        * `file` - File
+        * `system` - System Message
+    MessageUpdate:
+      type: object
+      description: Serializer for updating messages
+      properties:
+        content:
+          type: string
+          description: Message content
+      required:
+      - content
+    MessageUpdateRequest:
+      type: object
+      description: Serializer for updating messages
+      properties:
+        content:
+          type: string
+          minLength: 1
+          description: Message content
+      required:
+      - content
+    Notification:
+      type: object
+      description: Serializer for notification display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Notification title
+          maxLength: 200
+        message:
+          type: string
+          description: Notification message content
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        type_display:
+          type: string
+          readOnly: true
+        is_read:
+          type: boolean
+          description: Whether the notification has been read
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the notification was created
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+        metadata:
+          description: Additional metadata for the notification
+      required:
+      - message
+      - title
+    NotificationCreate:
+      type: object
+      description: Serializer for creating notifications (admin/system use)
+      properties:
+        user:
+          type: integer
+          description: User who will receive this notification
+        title:
+          type: string
+          description: Notification title
+          maxLength: 200
+        message:
+          type: string
+          description: Notification message content
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+        metadata:
+          description: Additional metadata for the notification
+      required:
+      - message
+      - title
+      - user
+    NotificationCreateRequest:
+      type: object
+      description: Serializer for creating notifications (admin/system use)
+      properties:
+        user:
+          type: integer
+          description: User who will receive this notification
+        title:
+          type: string
+          minLength: 1
+          description: Notification title
+          maxLength: 200
+        message:
+          type: string
+          minLength: 1
+          description: Notification message content
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+        metadata:
+          description: Additional metadata for the notification
+      required:
+      - message
+      - title
+      - user
+    NotificationList:
+      type: object
+      description: Serializer for notification list with summary information
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Notification title
+          maxLength: 200
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        type_display:
+          type: string
+          readOnly: true
+        is_read:
+          type: boolean
+          description: Whether the notification has been read
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the notification was created
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+      required:
+      - title
+    NotificationRequest:
+      type: object
+      description: Serializer for notification display
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Notification title
+          maxLength: 200
+        message:
+          type: string
+          minLength: 1
+          description: Notification message content
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        is_read:
+          type: boolean
+          description: Whether the notification has been read
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+        metadata:
+          description: Additional metadata for the notification
+      required:
+      - message
+      - title
+    PaginatedApplicationListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationList'
+    PaginatedChatRoomListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ChatRoomList'
+    PaginatedEventListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/EventList'
+    PaginatedJobListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/JobList'
+    PaginatedMentorshipRequestListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MentorshipRequestList'
+    PaginatedMentorshipSessionListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MentorshipSessionList'
+    PaginatedMessageListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/MessageList'
+    PaginatedNotificationListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationList'
+    PaginatedPostListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PostList'
+    PaginatedThreadListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/ThreadList'
+    PaginatedUserEventsList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserEvents'
+    PaginatedUserListList:
+      type: object
+      required:
+      - count
+      - results
+      properties:
+        count:
+          type: integer
+          example: 123
+        next:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=4
+        previous:
+          type: string
+          nullable: true
+          format: uri
+          example: http://api.example.org/accounts/?page=2
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/UserList'
+    PatchedApplicationUpdateRequest:
+      type: object
+      description: Serializer for updating application status (employer only)
+      properties:
+        status:
+          allOf:
+          - $ref: '#/components/schemas/Status091Enum'
+          description: |-
+            Application status
+
+            * `applied` - Applied
+            * `shortlisted` - Shortlisted
+            * `rejected` - Rejected
+            * `hired` - Hired
+        interview_date:
+          type: string
+          format: date-time
+          nullable: true
+          description: Scheduled interview date
+        interview_notes:
+          type: string
+          description: Interview notes and feedback
+    PatchedChatRoomCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating chat rooms
+      properties:
+        name:
+          type: string
+          minLength: 1
+          description: Chat room name
+          maxLength: 200
+        description:
+          type: string
+          description: Chat room description
+        room_type:
+          allOf:
+          - $ref: '#/components/schemas/ChatRoomTypeEnum'
+          description: |-
+            Type of chat room
+
+            * `direct` - Direct Message
+            * `group` - Group Chat
+            * `public` - Public Room
+        is_private:
+          type: boolean
+          description: Whether the chat room is private
+        max_participants:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of participants (optional)
+        participant_ids:
+          type: array
+          items:
+            type: integer
+          description: List of participant user IDs
+    PatchedEventCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating events (admin only)
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          minLength: 1
+          description: Event location
+          maxLength: 200
+        max_attendees:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          nullable: true
+          description: Maximum number of attendees (optional)
+        is_active:
+          type: boolean
+          description: Whether the event is active
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        image:
+          type: string
+          format: binary
+          nullable: true
+          description: Event image
+    PatchedJobCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating jobs
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Job title
+          maxLength: 200
+        description:
+          type: string
+          minLength: 1
+          description: Job description and requirements
+        company:
+          type: string
+          minLength: 1
+          description: Company name
+          maxLength: 200
+        location:
+          type: string
+          minLength: 1
+          description: Job location
+          maxLength: 200
+        deadline:
+          type: string
+          format: date-time
+          description: Application deadline
+        employment_type:
+          allOf:
+          - $ref: '#/components/schemas/JobTypeEnum'
+          description: |-
+            Type of employment
+
+            * `full_time` - Full Time
+            * `part_time` - Part Time
+            * `contract` - Contract
+            * `internship` - Internship
+            * `freelance` - Freelance
+            * `temporary` - Temporary
+        experience_level:
+          allOf:
+          - $ref: '#/components/schemas/ExperienceLevelEnum'
+          description: |-
+            Required experience level
+
+            * `entry` - Entry Level
+            * `mid` - Mid Level
+            * `senior` - Senior Level
+            * `executive` - Executive Level
+        salary_min:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Minimum salary
+        salary_max:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          nullable: true
+          description: Maximum salary
+        requirements:
+          type: string
+          description: Job requirements and qualifications
+        benefits:
+          type: string
+          description: Job benefits and perks
+        is_remote:
+          type: boolean
+          description: Whether the job allows remote work
+    PatchedMentorshipSessionCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating mentorship sessions
+      properties:
+        mentor:
+          type: integer
+          description: Mentor conducting the session
+        mentee:
+          type: integer
+          description: Mentee attending the session
+        topic:
+          type: string
+          minLength: 1
+          description: Topic or subject of the session
+          maxLength: 200
+        scheduled_date:
+          type: string
+          format: date-time
+          description: Scheduled date and time for the session
+        duration_minutes:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Duration of the session in minutes
+        session_type:
+          allOf:
+          - $ref: '#/components/schemas/SessionTypeEnum'
+          description: |-
+            Type of mentorship session
+
+            * `one_on_one` - One-on-One
+            * `group` - Group Session
+            * `workshop` - Workshop
+            * `presentation` - Presentation
+            * `other` - Other
+        location:
+          type: string
+          description: Location for in-person sessions
+          maxLength: 200
+        meeting_link:
+          type: string
+          format: uri
+          description: Meeting link for online sessions
+          maxLength: 200
+        notes:
+          type: string
+          description: Session notes or agenda
+    PatchedMessageUpdateRequest:
+      type: object
+      description: Serializer for updating messages
+      properties:
+        content:
+          type: string
+          minLength: 1
+          description: Message content
+    PatchedNotificationRequest:
+      type: object
+      description: Serializer for notification display
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Notification title
+          maxLength: 200
+        message:
+          type: string
+          minLength: 1
+          description: Notification message content
+        type:
+          allOf:
+          - $ref: '#/components/schemas/TypeEnum'
+          description: |-
+            Type of notification
+
+            * `job` - Job
+            * `event` - Event
+            * `mentorship` - Mentorship
+            * `system` - System
+            * `forum` - Forum
+            * `chat` - Chat
+        is_read:
+          type: boolean
+          description: Whether the notification has been read
+        action_url:
+          type: string
+          format: uri
+          nullable: true
+          description: Optional URL for action when notification is clicked
+          maxLength: 200
+        metadata:
+          description: Additional metadata for the notification
+    PatchedPostCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating posts
+      properties:
+        thread:
+          type: integer
+          description: Thread this post belongs to
+        content:
+          type: string
+          minLength: 1
+          description: Post content
+        reply_to:
+          type: integer
+          nullable: true
+          description: Post this is replying to (for nested replies)
+    PatchedThreadCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating threads
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Thread title
+          maxLength: 200
+        description:
+          type: string
+          description: Thread description or initial post content
+        category:
+          allOf:
+          - $ref: '#/components/schemas/ForumCategoryEnum'
+          description: |-
+            Thread category
+
+            * `general` - General Discussion
+            * `academic` - Academic
+            * `career` - Career
+            * `alumni` - Alumni
+            * `events` - Events
+            * `jobs` - Jobs
+            * `mentorship` - Mentorship
+            * `technical` - Technical
+            * `off_topic` - Off Topic
+        tags:
+          type: string
+          description: Comma-separated tags for the thread
+          maxLength: 500
+        tags_list:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          description: List of tags for the thread
+    PatchedUserProfileRequest:
+      type: object
+      description: Serializer for user profile (read and update)
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          description: |-
+            User role in the platform
+
+            * `student` - Student
+            * `alumni` - Alumni
+            * `admin` - Admin
+        graduation_year:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Year of graduation (for students and alumni)
+        faculty:
+          type: string
+          description: Faculty or department
+          maxLength: 100
+        industry:
+          type: string
+          description: Industry or field of work
+          maxLength: 100
+        location:
+          type: string
+          description: Current location
+          maxLength: 100
+        bio:
+          type: string
+          description: User biography or description
+        profile_picture:
+          type: string
+          format: binary
+          nullable: true
+          description: User profile picture
+    PostCreateUpdate:
+      type: object
+      description: Serializer for creating and updating posts
+      properties:
+        thread:
+          type: integer
+          description: Thread this post belongs to
+        content:
+          type: string
+          description: Post content
+        reply_to:
+          type: integer
+          nullable: true
+          description: Post this is replying to (for nested replies)
+      required:
+      - content
+      - thread
+    PostCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating posts
+      properties:
+        thread:
+          type: integer
+          description: Thread this post belongs to
+        content:
+          type: string
+          minLength: 1
+          description: Post content
+        reply_to:
+          type: integer
+          nullable: true
+          description: Post this is replying to (for nested replies)
+      required:
+      - content
+      - thread
+    PostDetail:
+      type: object
+      description: Serializer for detailed post view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        thread:
+          type: integer
+          description: Thread this post belongs to
+        thread_title:
+          type: string
+          readOnly: true
+        thread_category:
+          type: string
+          readOnly: true
+        author:
+          type: integer
+          description: User who wrote the post
+        author_name:
+          type: string
+          readOnly: true
+        author_username:
+          type: string
+          readOnly: true
+        author_role:
+          type: string
+          readOnly: true
+        author_faculty:
+          type: string
+          readOnly: true
+        author_industry:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          description: Post content
+        is_edited:
+          type: boolean
+          description: Whether the post has been edited
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the post was last edited
+        like_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of likes on the post
+        reply_to:
+          type: integer
+          nullable: true
+          description: Post this is replying to (for nested replies)
+        reply_to_author:
+          type: string
+          readOnly: true
+        replies_count:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the post was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the post was last updated
+      required:
+      - author
+      - content
+      - thread
+    PostList:
+      type: object
+      description: Serializer for post list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        thread:
+          type: integer
+          description: Thread this post belongs to
+        thread_title:
+          type: string
+          readOnly: true
+        author:
+          type: integer
+          description: User who wrote the post
+        author_name:
+          type: string
+          readOnly: true
+        author_username:
+          type: string
+          readOnly: true
+        author_role:
+          type: string
+          readOnly: true
+        content:
+          type: string
+          description: Post content
+        is_edited:
+          type: boolean
+          description: Whether the post has been edited
+        edited_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the post was last edited
+        like_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of likes on the post
+        reply_to:
+          type: integer
+          nullable: true
+          description: Post this is replying to (for nested replies)
+        reply_to_author:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the post was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the post was last updated
+      required:
+      - author
+      - content
+      - thread
+    SessionTypeEnum:
+      enum:
+      - one_on_one
+      - group
+      - workshop
+      - presentation
+      - other
+      type: string
+      description: |-
+        * `one_on_one` - One-on-One
+        * `group` - Group Session
+        * `workshop` - Workshop
+        * `presentation` - Presentation
+        * `other` - Other
+    Status091Enum:
+      enum:
+      - applied
+      - shortlisted
+      - rejected
+      - hired
+      type: string
+      description: |-
+        * `applied` - Applied
+        * `shortlisted` - Shortlisted
+        * `rejected` - Rejected
+        * `hired` - Hired
+    Status242Enum:
+      enum:
+      - scheduled
+      - completed
+      - cancelled
+      - rescheduled
+      type: string
+      description: |-
+        * `scheduled` - Scheduled
+        * `completed` - Completed
+        * `cancelled` - Cancelled
+        * `rescheduled` - Rescheduled
+    ThreadCreateUpdate:
+      type: object
+      description: Serializer for creating and updating threads
+      properties:
+        title:
+          type: string
+          description: Thread title
+          maxLength: 200
+        description:
+          type: string
+          description: Thread description or initial post content
+        category:
+          allOf:
+          - $ref: '#/components/schemas/ForumCategoryEnum'
+          description: |-
+            Thread category
+
+            * `general` - General Discussion
+            * `academic` - Academic
+            * `career` - Career
+            * `alumni` - Alumni
+            * `events` - Events
+            * `jobs` - Jobs
+            * `mentorship` - Mentorship
+            * `technical` - Technical
+            * `off_topic` - Off Topic
+        tags:
+          type: string
+          description: Comma-separated tags for the thread
+          maxLength: 500
+        tags_list:
+          type: array
+          items:
+            type: string
+            maxLength: 50
+          description: List of tags for the thread
+      required:
+      - title
+    ThreadCreateUpdateRequest:
+      type: object
+      description: Serializer for creating and updating threads
+      properties:
+        title:
+          type: string
+          minLength: 1
+          description: Thread title
+          maxLength: 200
+        description:
+          type: string
+          description: Thread description or initial post content
+        category:
+          allOf:
+          - $ref: '#/components/schemas/ForumCategoryEnum'
+          description: |-
+            Thread category
+
+            * `general` - General Discussion
+            * `academic` - Academic
+            * `career` - Career
+            * `alumni` - Alumni
+            * `events` - Events
+            * `jobs` - Jobs
+            * `mentorship` - Mentorship
+            * `technical` - Technical
+            * `off_topic` - Off Topic
+        tags:
+          type: string
+          description: Comma-separated tags for the thread
+          maxLength: 500
+        tags_list:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 50
+          description: List of tags for the thread
+      required:
+      - title
+    ThreadDetail:
+      type: object
+      description: Serializer for detailed thread view
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Thread title
+          maxLength: 200
+        description:
+          type: string
+          description: Thread description or initial post content
+        category:
+          allOf:
+          - $ref: '#/components/schemas/ForumCategoryEnum'
+          description: |-
+            Thread category
+
+            * `general` - General Discussion
+            * `academic` - Academic
+            * `career` - Career
+            * `alumni` - Alumni
+            * `events` - Events
+            * `jobs` - Jobs
+            * `mentorship` - Mentorship
+            * `technical` - Technical
+            * `off_topic` - Off Topic
+        category_display:
+          type: string
+          readOnly: true
+        created_by:
+          type: integer
+          description: User who created the thread
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        created_by_role:
+          type: string
+          readOnly: true
+        created_by_faculty:
+          type: string
+          readOnly: true
+        created_by_industry:
+          type: string
+          readOnly: true
+        is_pinned:
+          type: boolean
+          description: Whether the thread is pinned to the top
+        is_locked:
+          type: boolean
+          description: Whether the thread is locked for new posts
+        view_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of times the thread has been viewed
+        post_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of posts in the thread
+        last_post_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last post was made
+        last_post_by:
+          type: integer
+          nullable: true
+          description: User who made the last post
+        last_post_by_name:
+          type: string
+          readOnly: true
+        last_post_by_username:
+          type: string
+          readOnly: true
+        tags:
+          type: string
+          description: Comma-separated tags for the thread
+          maxLength: 500
+        tags_list:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the thread was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the thread was last updated
+      required:
+      - created_by
+      - title
+    ThreadList:
+      type: object
+      description: Serializer for thread list display
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Thread title
+          maxLength: 200
+        description:
+          type: string
+          description: Thread description or initial post content
+        category:
+          allOf:
+          - $ref: '#/components/schemas/ForumCategoryEnum'
+          description: |-
+            Thread category
+
+            * `general` - General Discussion
+            * `academic` - Academic
+            * `career` - Career
+            * `alumni` - Alumni
+            * `events` - Events
+            * `jobs` - Jobs
+            * `mentorship` - Mentorship
+            * `technical` - Technical
+            * `off_topic` - Off Topic
+        category_display:
+          type: string
+          readOnly: true
+        created_by:
+          type: integer
+          description: User who created the thread
+        created_by_name:
+          type: string
+          readOnly: true
+        created_by_username:
+          type: string
+          readOnly: true
+        created_by_role:
+          type: string
+          readOnly: true
+        is_pinned:
+          type: boolean
+          description: Whether the thread is pinned to the top
+        is_locked:
+          type: boolean
+          description: Whether the thread is locked for new posts
+        view_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of times the thread has been viewed
+        post_count:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+          description: Number of posts in the thread
+        last_post_at:
+          type: string
+          format: date-time
+          nullable: true
+          description: When the last post was made
+        last_post_by:
+          type: integer
+          nullable: true
+          description: User who made the last post
+        last_post_by_name:
+          type: string
+          readOnly: true
+        last_post_by_username:
+          type: string
+          readOnly: true
+        tags:
+          type: string
+          description: Comma-separated tags for the thread
+          maxLength: 500
+        tags_list:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the thread was created
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the thread was last updated
+      required:
+      - created_by
+      - title
+    TokenObtainPair:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+          readOnly: true
+    TokenObtainPairRequest:
+      type: object
+      properties:
+        username:
+          type: string
+          writeOnly: true
+          minLength: 1
+        password:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - password
+      - username
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+        refresh:
+          type: string
+      required:
+      - refresh
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          minLength: 1
+      required:
+      - refresh
+    TypeEnum:
+      enum:
+      - job
+      - event
+      - mentorship
+      - system
+      - forum
+      - chat
+      type: string
+      description: |-
+        * `job` - Job
+        * `event` - Event
+        * `mentorship` - Mentorship
+        * `system` - System
+        * `forum` - Forum
+        * `chat` - Chat
+    UserEvents:
+      type: object
+      description: Serializer for user's events (created and RSVPed)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        title:
+          type: string
+          description: Event title
+          maxLength: 200
+        description:
+          type: string
+          description: Event description
+        date:
+          type: string
+          format: date-time
+          description: Event date and time
+        location:
+          type: string
+          description: Event location
+          maxLength: 200
+        category:
+          allOf:
+          - $ref: '#/components/schemas/Category2f9Enum'
+          description: |-
+            Event category
+
+            * `workshop` - Workshop
+            * `seminar` - Seminar
+            * `networking` - Networking
+            * `conference` - Conference
+            * `social` - Social
+            * `career` - Career
+            * `academic` - Academic
+            * `other` - Other
+        attendees_count:
+          type: string
+          readOnly: true
+        is_past:
+          type: string
+          readOnly: true
+        is_upcoming:
+          type: string
+          readOnly: true
+        rsvp_status:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+          description: When the event was created
+      required:
+      - date
+      - description
+      - location
+      - title
+    UserList:
+      type: object
+      description: Serializer for listing users (admin only)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+          pattern: ^[\w.@+-]+$
+          maxLength: 150
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        full_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          description: |-
+            User role in the platform
+
+            * `student` - Student
+            * `alumni` - Alumni
+            * `admin` - Admin
+        graduation_year:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Year of graduation (for students and alumni)
+        faculty:
+          type: string
+          description: Faculty or department
+          maxLength: 100
+        industry:
+          type: string
+          description: Industry or field of work
+          maxLength: 100
+        location:
+          type: string
+          description: Current location
+          maxLength: 100
+        is_active:
+          type: boolean
+          title: Active
+          description: Designates whether this user should be treated as active. Unselect
+            this instead of deleting accounts.
+        date_joined:
+          type: string
+          format: date-time
+        profile_picture_url:
+          type: string
+          readOnly: true
+      required:
+      - username
+    UserProfile:
+      type: object
+      description: Serializer for user profile (read and update)
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        username:
+          type: string
+          readOnly: true
+          description: Required. 150 characters or fewer. Letters, digits and @/./+/-/_
+            only.
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        full_name:
+          type: string
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          description: |-
+            User role in the platform
+
+            * `student` - Student
+            * `alumni` - Alumni
+            * `admin` - Admin
+        graduation_year:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Year of graduation (for students and alumni)
+        faculty:
+          type: string
+          description: Faculty or department
+          maxLength: 100
+        industry:
+          type: string
+          description: Industry or field of work
+          maxLength: 100
+        location:
+          type: string
+          description: Current location
+          maxLength: 100
+        bio:
+          type: string
+          description: User biography or description
+        profile_picture:
+          type: string
+          format: uri
+          nullable: true
+          description: User profile picture
+        profile_picture_url:
+          type: string
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+    UserProfileRequest:
+      type: object
+      description: Serializer for user profile (read and update)
+      properties:
+        email:
+          type: string
+          format: email
+          title: Email address
+          maxLength: 254
+        first_name:
+          type: string
+          maxLength: 150
+        last_name:
+          type: string
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/UserRoleEnum'
+          description: |-
+            User role in the platform
+
+            * `student` - Student
+            * `alumni` - Alumni
+            * `admin` - Admin
+        graduation_year:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+          nullable: true
+          description: Year of graduation (for students and alumni)
+        faculty:
+          type: string
+          description: Faculty or department
+          maxLength: 100
+        industry:
+          type: string
+          description: Industry or field of work
+          maxLength: 100
+        location:
+          type: string
+          description: Current location
+          maxLength: 100
+        bio:
+          type: string
+          description: User biography or description
+        profile_picture:
+          type: string
+          format: binary
+          nullable: true
+          description: User profile picture
+    UserRoleEnum:
+      enum:
+      - student
+      - alumni
+      - admin
+      type: string
+      description: |-
+        * `student` - Student
+        * `alumni` - Alumni
+        * `admin` - Admin
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+tags:
+- name: Authentication
+  description: User authentication and registration
+- name: Users
+  description: User profile management
+- name: Notifications
+  description: Notification system
+- name: Events
+  description: Event management and RSVP
+- name: Mentorships
+  description: Mentorship requests and sessions
+- name: Jobs
+  description: Job postings and applications
+- name: Forum
+  description: Discussion threads and posts
+- name: Chat
+  description: Real-time messaging
